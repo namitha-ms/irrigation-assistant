@@ -1,0 +1,20 @@
+# Secrets and local settings
+.env
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache and test output
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local database (recreated by the seed script)
+*.db
+
+# OS and editor files
+.DS_Store
+~$*
+.idea/
+.vscode/
