@@ -1,7 +1,4 @@
 """Application settings, loaded from the .env file.
-
-Shared by all modules. No secrets are stored in code: the Groq API key and
-other settings come from the .env file (see .env.example).
 """
 from __future__ import annotations
 

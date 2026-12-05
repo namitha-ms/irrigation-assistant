@@ -8,6 +8,8 @@
 """
 from __future__ import annotations
 
+from data import repository
+from data.db import connection, transaction
 from shared.models import FarmerProfile, SessionMemory
 
 

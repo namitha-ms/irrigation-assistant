@@ -3,6 +3,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from data import repository
+from data.db import transaction
+
 
 def log_turn(session_id: str, farmer_id: str | None, tools: list[dict[str, Any]],
              status: str | None, tokens: int) -> None:

@@ -1,7 +1,4 @@
 """Shared data classes used by all modules.
-
-These classes are the contracts between modules (see the class diagram in the
-design document, section 8.3). Change them only after agreeing with the team.
 """
 from __future__ import annotations
 
@@ -12,10 +9,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-
 class Status(str, Enum):
     """Result of an action. The first four are shown to the farmer."""
-
     SUCCESS = "SUCCESS"
     SIMULATED = "SIMULATED"
     FAILED = "FAILED"
@@ -23,20 +18,16 @@ class Status(str, Enum):
     # Internal only: a change is held until the farmer says yes.
     AWAITING_CONFIRMATION = "AWAITING_CONFIRMATION"
 
-
 @dataclass
 class PendingAction:
     """A change tool call held until the farmer confirms it."""
-
     tool_name: str
     args: dict[str, Any]
     summary: str
 
-
 @dataclass
 class ActionResult:
     """Returned by every tool. The result label shown to the farmer comes from here."""
-
     status: Status
     message: str
     data: dict[str, Any] = field(default_factory=dict)
@@ -48,19 +39,16 @@ class ActionResult:
         d["status"] = self.status.value
         return d
 
-
 @dataclass
 class RuleViolation:
     rule: str  # "R1" ... "R5"
     message: str
-
 
 @dataclass
 class Slot:
     outlet_id: str
     start: datetime
     end: datetime
-
 
 @dataclass
 class Booking:
@@ -71,7 +59,6 @@ class Booking:
     end: datetime
     status: str  # "active" or "cancelled"
 
-
 @dataclass
 class ApprovalRequest:
     request_id: str
@@ -80,7 +67,6 @@ class ApprovalRequest:
     end: datetime
     reason: str
     status: str  # "pending" in Phase I
-
 
 @dataclass
 class FarmerProfile:
@@ -91,7 +77,6 @@ class FarmerProfile:
     quota_used: float
     upcoming: list[Booking] = field(default_factory=list)
     usual_slot: dict[str, Any] | None = None  # e.g. {"start": "06:00", "hours": 4}
-
 
 @dataclass
 class DialogueState:
@@ -115,20 +100,16 @@ class DialogueState:
             last_result=d.get("last_result"),
         )
 
-
 @dataclass
 class SessionMemory:
     session_id: str
     state: DialogueState
     recent_messages: list[dict[str, str]] = field(default_factory=list)  # {"role", "content"}
 
-
 # ---------- API request and response (Pydantic) ----------
-
 class ChatRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=64)
     message: str = Field(min_length=1, max_length=1000)
-
 
 class ChatResponse(BaseModel):
     session_id: str
