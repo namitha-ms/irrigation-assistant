@@ -26,7 +26,7 @@ def temp_db(tmp_path, monkeypatch):
 
 @pytest.fixture
 def seeded_db(temp_db):
-    """A database with the seed data (F-07 / P-17 on D2-O3, F-12 / P-30 on D2-O1)."""
+    """A database with the seed data (7 farmers; F-07 / P-17 on D2-O3, F-12 / P-30 on D2-O1)."""
     with db.transaction() as conn:
         seed(conn)
     return temp_db
