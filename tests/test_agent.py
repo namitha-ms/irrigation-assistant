@@ -115,7 +115,10 @@ def test_context_tells_the_llm_who_the_farmer_is(seeded_db):
     agent.handle_message("s1", "F-07 here")
     messages, tools = llm.calls[0]
     assert "Farmer: F-07 (Farmer 07)" in messages[1]["content"]
-    assert [t["function"]["name"] for t in tools] == ["book_slot"]
+    assert [t["function"]["name"] for t in tools] == [
+        "get_my_bookings", "check_availability", "book_slot",
+        "reschedule_booking", "cancel_booking", "request_approval",
+    ]
 
 
 # ----- reply checks -----
