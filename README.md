@@ -1,61 +1,98 @@
 # Irrigation Assistant
 
-Irrigation-Canal Water-Turn Allocation Coordinator
-
+Irrigation-canal water-turn allocation coordinator.
 Group 45 · Conversational AI (S1-26_AIMLCZG521) · Assignment 1, Phase I
 
-## Purpose
-An LLM-powered chat assistant that helps farmers book, check, reschedule and
-cancel canal water slots, while enforcing capacity and fairness rules and
-preventing double allocation. All data is synthetic.
+A chat assistant that helps farmers book canal water slots. An LLM on Groq
+understands the message and calls tools. The code checks the rules and saves
+nothing until the farmer confirms. All data is synthetic.
 
-## Architecture
-- Streamlit chat page (`src/ui`) talking to a FastAPI backend (`src/api`)
-- Agent (`src/agent`) using an LLM on Groq with function calling
-- Memory (`src/memory`), tools (`src/tools`), allocation engine (`src/allocation`)
-- SQLite database (`src/data`), shared data classes and settings (`src/shared`)
+## Current status
+The thin slice works end to end: **book a slot (UC1)**, from the chat page,
+through the API and the agent, to the database. Checking, rescheduling and
+cancelling bookings, and approval requests, are still to be built (marked TODO in `src/tools/tools.py`).
 
-See `docs/` for the design document (D2).
+## How it is built
+| Folder | What it does |
+|---|---|
+| `src/ui` | Streamlit chat page, plus a read-only list of pending approvals |
+| `src/api` | FastAPI backend (`POST /chat`, `GET /approvals`, `GET /health`) and the audit log |
+| `src/agent` | LLM client (Groq), prompts, and the agent loop |
+| `src/memory` | Session memory and the farmer's profile |
+| `src/tools` | Tools the LLM can call (`book_slot`) |
+| `src/allocation` | Booking rules: capacity, timing, quota, overlap, change window |
+| `src/data` | SQLite schema, seed data, and all SQL (`repository.py`) |
+| `src/shared` | Settings and shared data classes |
 
-## Prerequisites
-- Python 3.12 or later
-- A free Groq API key (https://console.groq.com)
+Models: `openai/gpt-oss-120b` with `openai/gpt-oss-20b` as fallback (Groq free tier).
 
-## Setup and installation
+## Setup (once)
+Needs Python 3.12+ and a free Groq API key from https://console.groq.com.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env               # then add your GROQ_API_KEY
+cp .env.example .env               # then put your GROQ_API_KEY in .env
+python scripts/check_groq.py       # optional: checks the key works
 cd src
-python -m data.seed                # create and fill the database
+python -m data.seed                # creates the database and adds the sample data
 ```
 
+Run `python -m data.seed` again (from `src/`) any time you want to start with a clean database.
+
 ## Run
-From the `src/` folder, in two terminals:
+Start the backend and the chat page in two terminals, both from the `src/` folder with the virtual environment active:
+
 ```bash
+# terminal 1
 uvicorn api.api:app --port 8000
+
+# terminal 2
 streamlit run ui/app.py
 ```
 
-## Expected input and output
-TODO: example messages and replies (see the use cases in D1).
+The chat page opens at http://localhost:8501. The API docs are at http://localhost:8000/docs.
+
+## Try it
+Sample data: Farmer 07 (`F-07`) owns plot `P-17` (4 ha, outlet `D2-O3`),
+and Farmer 12 (`F-12`) owns plot `P-30` (8 ha, outlet `D2-O1`).
+
+```
+You:       I'm F-07. Book 4 hours for P-17 on Tuesday from 6 am
+Assistant: Shall I book plot P-17 on outlet D2-O3 for Tue 8 Dec, 06:00-10:00?
+You:       yes
+Assistant: Booked B-0001 ... SMS confirmation: SIMULATED, not sent.   [SUCCESS]
+```
+
+Things to know:
+- A rotation week starts on Monday at 06:00. Bookings must fall inside the current week and not in the past.
+- A booking is 1 to 6 hours, starting on the hour or half hour. Times are local (IST).
+- Each plot gets 1.5 hours per hectare per week (P-17: 6 hours).
+- If a slot is refused, the reply says which rule failed and suggests free slots where it can.
 
 ## Tests
+From the repository root:
+
 ```bash
-pytest
+pytest                 # all normal tests; uses a fake LLM, no Groq calls
+pytest -m live -s      # also calls the real Groq API (uses tokens)
+python scripts/agent_live_test.py   # one booking conversation with the real LLM
 ```
-TODO: describe the test cases and how to run the conversation tests.
 
 ## Limitations
-TODO
+- Only booking (UC1) is built so far.
+- SMS confirmations are simulated, not sent.
+- The approvals list is read-only. There is no operator login.
+- The Groq free tier has rate limits. When the main model is busy, the fallback model is used.
 
-## Team ownership
+## Team
 | Member | Module(s) |
 |---|---|
+| Namitha M S (2025aa05100) | Data, allocation engine, thin slice end to end |
 | TODO | TODO |
 
-See `CONTRIBUTIONS.md` for the full contribution matrix.
-
 ## AI assistance
-TODO: list the AI tools used and what they were used for.
+AI tools were used to write parts of the code and tests. 
+Team members reviewed, ran and tested all code, and each member
+can explain the modules they own.
