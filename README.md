@@ -9,8 +9,11 @@ nothing until the farmer confirms. All data is synthetic.
 
 ## Current status
 The thin slice works end to end: **book a slot (UC1)**, from the chat page,
-through the API and the agent, to the database. Checking, rescheduling and
-cancelling bookings, and approval requests, are still to be built (marked TODO in `src/tools/tools.py`).
+through the API and the agent, to the database. All six tools are now
+implemented in `src/tools/tools.py`: `get_my_bookings`, `check_availability`,
+`book_slot`, `reschedule_booking`, `cancel_booking`, and `request_approval`
+(over-quota requests, recorded as `PENDING_APPROVAL` for the operator to
+review in Phase II).
 
 ## How it is built
 | Folder | What it does |
@@ -19,7 +22,7 @@ cancelling bookings, and approval requests, are still to be built (marked TODO i
 | `src/api` | FastAPI backend (`POST /chat`, `GET /approvals`, `GET /health`) and the audit log |
 | `src/agent` | LLM client (Groq), prompts, and the agent loop |
 | `src/memory` | Session memory and the farmer's profile |
-| `src/tools` | Tools the LLM can call (`book_slot`) |
+| `src/tools` | Tools the LLM can call (`get_my_bookings`, `check_availability`, `book_slot`, `reschedule_booking`, `cancel_booking`, `request_approval`) |
 | `src/allocation` | Booking rules: capacity, timing, quota, overlap, change window |
 | `src/data` | SQLite schema, seed data, and all SQL (`repository.py`) |
 | `src/shared` | Settings and shared data classes |
