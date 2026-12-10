@@ -44,8 +44,15 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "from_date": {"type": "string", "description": "YYYY-MM-DD, optional"},
-                    "to_date": {"type": "string", "description": "YYYY-MM-DD, optional (inclusive)"},
+                    "from_date": {
+    "type": ["string", "null"],
+    "description": "YYYY-MM-DD, optional. Use null when no start date filter is needed."
+},
+"to_date": {
+    "type": ["string", "null"],
+    "description": "YYYY-MM-DD, optional (inclusive). Use null when no end date filter is needed."
+},
+
                     "include_cancelled": {"type": "boolean",
                                           "description": "Include cancelled bookings. Default false."},
                 },
