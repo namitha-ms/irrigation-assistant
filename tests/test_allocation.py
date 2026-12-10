@@ -201,3 +201,11 @@ def test_approval_request_still_needs_the_other_rules(engine):
     with pytest.raises(BookingRejected) as exc:
         engine.create_approval_request("P-17", t("2026-12-08 06:00"), t("2026-12-08 14:00"), "too long")
     assert "R2" in rules_failed(exc)
+def test_booking_with_microseconds_is_rejected(engine):
+    start = datetime(2026, 12, 8, 10, 0, 0, 500000)
+    end = datetime(2026, 12, 8, 12, 0, 0)
+
+    with pytest.raises(BookingRejected) as exc:
+        engine.create_booking("P-17", start, end)
+
+    assert "R2" in rules_failed(exc)

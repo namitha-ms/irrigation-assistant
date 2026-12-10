@@ -140,7 +140,14 @@ class AllocationEngine:
             length = end - start
             if length < MIN_BOOKING or length > timedelta(hours=rules.max_booking_hours):
                 problems.append(f"a booking must be 1 to {rules.max_booking_hours:g} hours long")
-        if start.minute not in (0, 30) or end.minute not in (0, 30) or start.second or end.second:
+        if (
+    start.minute not in (0, 30)
+    or end.minute not in (0, 30)
+    or start.second
+    or end.second
+    or start.microsecond
+    or end.microsecond
+):
             problems.append("bookings start and end on the hour or half hour")
         if start < self.now():
             problems.append("that time has already passed")
