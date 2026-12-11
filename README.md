@@ -90,8 +90,8 @@ python scripts/agent_live_test.py   # one booking conversation with the real LLM
 - The Groq free tier has rate limits. When the main model is busy, the fallback model is used.
 
 ## Team
-| Member | Module(s) |
-|---|---|
+| Member |
+|---|
 | Namitha M S (2025aa05100) | 
 | Arjun Rana (2025AA05460) | 
 | Tejas Vishal Mishra (2025AA05468) |
