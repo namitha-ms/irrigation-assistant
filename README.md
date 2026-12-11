@@ -92,8 +92,11 @@ python scripts/agent_live_test.py   # one booking conversation with the real LLM
 ## Team
 | Member | Module(s) |
 |---|---|
-| Namitha M S (2025aa05100) | Data, allocation engine, thin slice end to end |
-| TODO | TODO |
+| Namitha M S (2025aa05100) | 
+| Arjun Rana (2025AA05460) | 
+| Tejas Vishal Mishra (2025AA05468) |
+| Sudhakar K N (2025AA05736) |
+
 
 ## AI assistance
 AI tools were used to write parts of the code and tests. 
